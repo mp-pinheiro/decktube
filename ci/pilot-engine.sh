@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-S=8276fdfc4f272c1cbd0b94b0e5b48b25c87af0b3
-V=1.0.0-pilot.8276fdfc4f27
-KIT_DIGEST=72d0299bce9b68cd13e9c9589ed58bf8afb884cb0ac630a6d947d1d6a9b057ca
+S=7427f2c6cf7cdb3e333520f5e5d71029db3a5891
+V=1.0.0-pilot.7427f2c6cf7c
+KIT_DIGEST=3d89ec02da57a804735f660462dc5a445ee7052350f206c3cb6b3b788a9947b3
 SOURCE=https://github.com/mp-pinheiro/substrate.git
 GO_TOOLCHAIN=go1.27.1
 
@@ -31,8 +31,8 @@ kit_digest() {
 }
 
 case "$(uname -s)/$(uname -m)" in
-    Linux/x86_64) arch=amd64; expected=b12cbf1b73ebe5136f92f10d0776ea1294dc1cc83f10fe2ec4263b3804e225f3 ;;
-    Linux/aarch64 | Linux/arm64) arch=arm64; expected=ad80ad9c959958ca6530e252e469ddf0b3a39db5fc88168ca97ffac08846da3d ;;
+    Linux/x86_64) arch=amd64; expected=eedec9ad0ec4e0998e80dfbf532ed4f069257881cfeacb940c9839e0a0c9285d ;;
+    Linux/aarch64 | Linux/arm64) arch=arm64; expected=39732a1a4cd61bfd3f73a4205c2a049c773615355a4660447993be7330f9ac70 ;;
     *) die "unsupported platform $(uname -s)/$(uname -m)" ;;
 esac
 
@@ -47,7 +47,7 @@ done
 [ "$(jq -r '.version // empty' .substrate/vendor.json)" = "$V" ] || die "vendor.json version is not $V"
 [ "$(cat .substrate/VERSION)" = "$V" ] || die ".substrate/VERSION is not $V"
 [ "$(jq -r '.version // empty' .substrate/engine.json)" = "$V" ] || die "engine.json version is not $V"
-[ "$(jq -r '.binary_sha256 // empty' .substrate/engine.json)" = b12cbf1b73ebe5136f92f10d0776ea1294dc1cc83f10fe2ec4263b3804e225f3 ] || die "engine.json does not pin the pilot engine"
+[ "$(jq -r '.binary_sha256 // empty' .substrate/engine.json)" = eedec9ad0ec4e0998e80dfbf532ed4f069257881cfeacb940c9839e0a0c9285d ] || die "engine.json does not pin the pilot engine"
 [ "$(kit_digest .substrate)" = "$KIT_DIGEST" ] || die "vendored kit differs from the reviewed pilot render"
 
 toolchain=$(GOTOOLCHAIN="$GO_TOOLCHAIN" go version) || die "cannot select $GO_TOOLCHAIN"
