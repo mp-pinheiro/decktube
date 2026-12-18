@@ -108,6 +108,135 @@ interface CompactVideoRenderer {
   viewCountText?: TextObj
 }
 
+interface BrowseEndpointHolder {
+  browseEndpoint?: { browseId?: string }
+}
+
+interface ThumbnailBadge {
+  thumbnailBadgeViewModel?: { text?: string }
+}
+
+interface ThumbnailViewModel {
+  image?: { sources?: Array<{ url?: string; width?: number; height?: number }> }
+  overlays?: Array<{
+    thumbnailBottomOverlayViewModel?: { badges?: ThumbnailBadge[] }
+    thumbnailOverlayBadgeViewModel?: { thumbnailBadges?: ThumbnailBadge[] }
+  }>
+}
+
+interface LockupViewModel {
+  contentType?: string
+  contentId?: string
+  rendererContext?: { commandContext?: { onTap?: { innertubeCommand?: { watchEndpoint?: { videoId?: string } } } } }
+  contentImage?: { thumbnailViewModel?: ThumbnailViewModel }
+  thumbnail?: { thumbnailViewModel?: ThumbnailViewModel }
+  metadata?: {
+    lockupMetadataViewModel?: {
+      title?: { content?: string }
+      metadata?: {
+        contentMetadataViewModel?: {
+          metadataRows?: Array<{
+            metadataParts?: Array<{
+              text?: { content?: string; commandRuns?: Array<{ onTap?: { innertubeCommand?: BrowseEndpointHolder } }> }
+            }>
+          }>
+        }
+      }
+    }
+  }
+}
+
+interface TileRenderer {
+  onSelectCommand?: { reelWatchEndpoint?: unknown; watchEndpoint?: { videoId?: string; playlistId?: string } }
+  metadata?: {
+    tileMetadataRenderer?: {
+      title?: TextObj
+      lines?: Array<{ lineRenderer?: { items?: Array<{ lineItemRenderer?: { text?: TextObj } }> } }>
+    }
+  }
+  header?: {
+    tileHeaderRenderer?: {
+      thumbnail?: { thumbnails?: ThumbnailData[] }
+      thumbnailOverlays?: Array<{
+        thumbnailOverlayTimeStatusRenderer?: { style?: string; icon?: { iconType?: string }; text?: { simpleText?: string } }
+      }>
+    }
+  }
+  onLongPressCommand?: {
+    showMenuCommand?: {
+      menu?: { menuRenderer?: { items?: Array<{ menuNavigationItemRenderer?: { navigationEndpoint?: BrowseEndpointHolder } }> } }
+    }
+  }
+}
+
+interface ShelfRenderer {
+  headerRenderer?: {
+    shelfHeaderRenderer?: {
+      avatarLockup?: {
+        avatarLockupRenderer?: {
+          icon?: { iconType?: string }
+          title?: { runs?: Array<{ text?: string }>; simpleText?: string }
+        }
+      }
+    }
+  }
+  content?: unknown
+}
+
+interface VideoOwnerHolder {
+  videoOwnerRenderer?: { title?: TextObj; navigationEndpoint?: BrowseEndpointHolder }
+}
+
+interface ViewCountHolder {
+  videoViewCountRenderer?: { viewCount?: TextObj; shortViewCount?: TextObj }
+}
+
+interface VideoPrimaryInfoRenderer {
+  title?: TextObj
+  viewCount?: ViewCountHolder
+  relativeDateText?: TextObj
+  dateText?: TextObj
+}
+
+interface VideoMetadataRenderer {
+  title?: TextObj
+  dateText?: TextObj
+  publishedTimeText?: TextObj
+  viewCount?: ViewCountHolder
+  owner?: VideoOwnerHolder
+  description?: TextObj
+}
+
+interface WatchNextResult {
+  videoPrimaryInfoRenderer?: VideoPrimaryInfoRenderer
+  videoSecondaryInfoRenderer?: { owner?: VideoOwnerHolder; description?: TextObj }
+  itemSectionRenderer?: { contents?: Array<{ videoMetadataRenderer?: VideoMetadataRenderer }> }
+}
+
+interface WatchNextColumn {
+  results?: { results?: { contents?: WatchNextResult[] } }
+}
+
+interface WatchNextContents {
+  twoColumnWatchNextResults?: WatchNextColumn
+  singleColumnWatchNextResults?: WatchNextColumn
+}
+
+interface RawFormat {
+  itag: number
+  url?: string
+  mimeType?: string
+  bitrate?: number
+  width?: number
+  height?: number
+  qualityLabel?: string
+  contentLength?: string
+  approxDurationMs?: string
+  indexRange?: { start: string; end: string }
+  initRange?: { start: string; end: string }
+  audioTrack?: { id?: string; displayName?: string; audioIsDefault?: boolean }
+}
+
 function parseDuration(durationText: string): number {
   const parts = durationText.split(':').map(Number)
   if (parts.length === 3) {
@@ -304,7 +433,7 @@ function extractVideosFromRenderers(data: unknown): YouTubeVideo[] {
         if (video) videos.push(video)
       }
     } else if ('lockupViewModel' in item) {
-      const lockup = item.lockupViewModel as any
+      const lockup = item.lockupViewModel as LockupViewModel
       // Only videos. Channels/playlists/shorts carry their own contentType and are skipped.
       if (lockup.contentType !== 'LOCKUP_CONTENT_TYPE_VIDEO') return
 
@@ -375,7 +504,7 @@ function extractVideosFromRenderers(data: unknown): YouTubeVideo[] {
         })
       }
     } else if ('tileRenderer' in item) {
-      const tile = item.tileRenderer as any
+      const tile = item.tileRenderer as TileRenderer
       if (tile.onSelectCommand?.reelWatchEndpoint) return
       const videoId = tile.onSelectCommand?.watchEndpoint?.videoId
 
@@ -453,7 +582,7 @@ function extractVideosFromRenderers(data: unknown): YouTubeVideo[] {
         })
       }
     } else if ('shelfRenderer' in item) {
-      const shelf = item.shelfRenderer as any
+      const shelf = item.shelfRenderer as ShelfRenderer
       const al = shelf?.headerRenderer?.shelfHeaderRenderer?.avatarLockup?.avatarLockupRenderer
       const iconType: string | undefined = al?.icon?.iconType
       const headerTitle: string | undefined = al?.title?.runs?.[0]?.text || al?.title?.simpleText
@@ -619,8 +748,8 @@ export async function getVideoDetails(videoId: string): Promise<YouTubeVideo | n
       videoId,
     }, true)) as Record<string, unknown>
 
-    const webResults = (response.contents as any)?.twoColumnWatchNextResults?.results?.results?.contents || []
-    const tvResults = (response.contents as any)?.singleColumnWatchNextResults?.results?.results?.contents || []
+    const webResults = (response.contents as WatchNextContents | undefined)?.twoColumnWatchNextResults?.results?.results?.contents || []
+    const tvResults = (response.contents as WatchNextContents | undefined)?.singleColumnWatchNextResults?.results?.results?.contents || []
     const results = [...webResults, ...tvResults]
 
     let title = ''
@@ -632,7 +761,7 @@ export async function getVideoDetails(videoId: string): Promise<YouTubeVideo | n
 
     for (const result of results) {
       if ('videoPrimaryInfoRenderer' in result) {
-        const primary = result.videoPrimaryInfoRenderer as any
+        const primary = result.videoPrimaryInfoRenderer as VideoPrimaryInfoRenderer
         title = extractText(primary.title)
         
         const viewCountStr = extractText(primary.viewCount?.videoViewCountRenderer?.viewCount) 
@@ -644,16 +773,16 @@ export async function getVideoDetails(videoId: string): Promise<YouTubeVideo | n
         publishedTimeText = extractText(primary.relativeDateText) || extractText(primary.dateText)
       }
       if ('videoSecondaryInfoRenderer' in result) {
-        const owner = (result.videoSecondaryInfoRenderer as any)?.owner?.videoOwnerRenderer
+        const owner = result.videoSecondaryInfoRenderer?.owner?.videoOwnerRenderer
         channelName = extractText(owner?.title)
         channelId = owner?.navigationEndpoint?.browseEndpoint?.browseId || ''
-        description = extractText((result.videoSecondaryInfoRenderer as any)?.description)
+        description = extractText(result.videoSecondaryInfoRenderer?.description)
       }
       if ('itemSectionRenderer' in result) {
-         const items = (result.itemSectionRenderer as any)?.contents || []
+         const items = result.itemSectionRenderer?.contents || []
          for (const item of items) {
            if ('videoMetadataRenderer' in item) {
-             const meta = item.videoMetadataRenderer as any
+             const meta = item.videoMetadataRenderer as VideoMetadataRenderer
              if (meta.title) title = extractText(meta.title)
              const pDate = extractText(meta.dateText) || extractText(meta.publishedTimeText)
              if (pDate) publishedTimeText = pDate
@@ -812,7 +941,7 @@ export async function getPlayerData(videoId: string, timeoutMs = 15000): Promise
   }
 
   const streamingData = data.streamingData as Record<string, unknown> | undefined
-  const rawFormats = (streamingData?.adaptiveFormats as any[]) || []
+  const rawFormats = (streamingData?.adaptiveFormats as RawFormat[] | undefined) || []
 
   // hl=en makes YouTube flag the locale-matching track as audioIsDefault, so
   // prefer the track whose displayName marks it "original" over the dub.
@@ -839,7 +968,7 @@ export async function getPlayerData(videoId: string, timeoutMs = 15000): Promise
       initRange: f.initRange,
     }))
 
-  const rawMuxed = (streamingData?.formats as any[]) || []
+  const rawMuxed = (streamingData?.formats as RawFormat[] | undefined) || []
   const muxedFormats: MuxedFormat[] = rawMuxed
     .filter((f: any) => f.url)
     .map((f: any) => ({
