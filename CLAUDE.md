@@ -8,8 +8,6 @@ This repo is **jj-managed** (colocated jj+git, git HEAD detached on purpose). NE
 
 A web app for watching YouTube videos on Steam Deck with controller/keyboard-friendly controls.
 
-**See [VISION.md](./VISION.md) for the full project vision and development phases.**
-
 ## Technical Decisions
 
 - **API:** YouTube innertube API (youtubei/v1) via proxy -- IOS client for player, TVHTML5/WEB for browse/search
