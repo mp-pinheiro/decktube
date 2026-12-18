@@ -1,0 +1,43 @@
+{
+  "name": "typescript",
+  "verifier": {
+    "ask_paths": ["jest.config.*", "*/jest.config.*", "vitest.config.*", "*/vitest.config.*", "vitest.workspace.*", "*/vitest.workspace.*", "playwright.config.*", "*/playwright.config.*", "cypress.config.*", "*/cypress.config.*"],
+    "runner": "javascript",
+    "test_files": ["*.test.[jt]s", "*.test.[jt]sx", "*.test.[cm][jt]s", "*.spec.[jt]s", "*.spec.[jt]sx", "*.spec.[cm][jt]s", "__tests__/*.[jt]s", "*/__tests__/*.[jt]s", "__tests__/*.[jt]sx", "*/__tests__/*.[jt]sx"]
+  },
+  "claims": {
+    ".ts": { "mode": "ast", "ast_lang": "typescript", "markers": ["//"], "block": [["/*", "*/"]] },
+    ".tsx": { "mode": "ast", "ast_lang": "tsx", "markers": ["//"], "block": [["/*", "*/"]] },
+    ".js": { "mode": "ast", "ast_lang": "javascript", "markers": ["//"], "block": [["/*", "*/"]] },
+    ".jsx": { "mode": "ast", "ast_lang": "javascript", "markers": ["//"], "block": [["/*", "*/"]] },
+    ".mjs": { "mode": "ast", "ast_lang": "javascript", "markers": ["//"], "block": [["/*", "*/"]] },
+    ".cjs": { "mode": "ast", "ast_lang": "javascript", "markers": ["//"], "block": [["/*", "*/"]] }
+  },
+  "toolchain": [
+    { "bin": "bun", "hint": "https://bun.sh" },
+    { "bin": "depcruise", "hint": "bun install -g dependency-cruiser@18.1.0" }
+  ],
+  "ci": ["bun install -g dependency-cruiser@18.1.0"],
+  "templates": [
+    { "src": "tsconfig.json", "dest": "tsconfig.json" },
+    { "src": "dependency-cruiser.cjs", "dest": ".dependency-cruiser.cjs" }
+  ],
+  "checks": ["71-tsc.sh", "72-depcruise.sh", "74-no-as-any.sh", "75-no-inline-sql.sh", "76-typescript-dependency-lock.sh"],
+  "check_min_kit_major": { "76-typescript-dependency-lock.sh": 1 },
+  "slop_fixtures": ["fixtures/slop.ts"],
+  "check_fixtures": [
+    { "file": "fixtures/bad-tsc.ts", "fails": "71-tsc.sh" },
+    { "file": "fixtures/bad-cycle", "fails": "72-depcruise.sh" },
+    { "file": "fixtures/bad-as-any.ts", "fails": "74-no-as-any.sh" },
+    { "file": "fixtures/bad-as-any-array.ts", "fails": "74-no-as-any.sh" },
+    { "file": "fixtures/bad-as-any.tsx", "fails": "74-no-as-any.sh" },
+    { "file": "fixtures/bad-inline-sql.ts", "fails": "75-no-inline-sql.sh" },
+    { "file": "fixtures/bad-package.json.txt", "fails": "76-typescript-dependency-lock.sh", "dest": "bad-dependency/package.json", "min_kit_major": 1 }
+  ],
+  "blind_checks": [
+    { "tools": ["ast-grep", "bunx"], "fails": ["74-no-as-any.sh", "75-no-inline-sql.sh"] }
+  ],
+  "lsp": {
+    "typescript-language-server": { "bin": "typescript-language-server", "hint": "bun install -g typescript-language-server typescript" }
+  }
+}

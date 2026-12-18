@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "profiles": [
+    "base",
+    "typescript",
+    "docs"
+  ],
+  "inventory": "auto",
+  "ci": {
+    "provider": "github"
+  },
+  "unscanned": [
+    "*.csv",
+    "*.jpg",
+    "*.lock",
+    "*.png",
+    "*.svg",
+    "*.toml",
+    "*.txt",
+    ".claude/hooks/enforce-jj.sh",
+    ".env.example",
+    ".gitattributes",
+    ".gitignore",
+    ".gitleaksignore",
+    ".gitmodules",
+    ".importlinter",
+    ".omp/**",
+    ".substrate/**",
+    "Dockerfile*",
+    "LICENSE*",
+    "Makefile",
+    "VERSION",
+    "ci/pilot-engine.sh",
+    "index.html",
+    "justfile",
+    "src/index.css",
+    "substrate-report.md"
+  ],
+  "protected_paths": [],
+  "comment": {
+    "policy": "directives"
+  },
+  "budgets": {
+    "max_file_lines": 500
+  },
+  "duplication": {
+    "min_tokens": 35
+  },
+  "ratchet": {
+    "never_accept": []
+  },
+  "report": {
+    "max_age_days": 14
+  },
+  "checks": {
+    "disabled": [],
+    "config": {}
+  },
+  "scopes": {},
+  "docs": {
+    "dialect": "gfm-v1",
+    "directory_links": "index",
+    "include": [
+      ".claude/agents/enemy.md",
+      ".claude/agents/explorer.md",
+      ".claude/skills/context-pack/SKILL.md",
+      ".claude/skills/deslop/SKILL.md",
+      ".claude/skills/review/SKILL.md",
+      ".omp/agents/enemy.md",
+      ".omp/agents/explorer.md",
+      ".omp/skills/context-pack/SKILL.md",
+      ".omp/skills/deslop/SKILL.md",
+      ".omp/skills/review/SKILL.md",
+      ".substrate/profiles/base/fixtures/bad-committed-empty.md",
+      ".substrate/profiles/base/fixtures/bad-plan.md",
+      ".substrate/profiles/base/fixtures/bad-superseded.md",
+      ".substrate/profiles/docs/fixtures/bad-fragment.md",
+      ".substrate/profiles/docs/fixtures/bad-local-link.md",
+      ".substrate/profiles/docs/fixtures/bad-unclassified.md",
+      ".substrate/profiles/docs/fixtures/clean.md",
+      "CHANGELOG.md",
+      "CLAUDE.md",
+      "README.md",
+      "VCS.md",
+      "docs/jj-workflow.md"
+    ],
+    "entrypoints": [
+      "README.md"
+    ],
+    "exceptions": [
+      {
+        "glob": ".substrate/profiles/docs/fixtures/bad-fragment.md",
+        "checks": [
+          "links"
+        ],
+        "reason": "Vendored docs-profile negative fixture with a deliberately missing fragment"
+      },
+      {
+        "glob": ".substrate/profiles/docs/fixtures/bad-local-link.md",
+        "checks": [
+          "links"
+        ],
+        "reason": "Vendored docs-profile negative fixture with a deliberately missing local target"
+      },
+      {
+        "glob": ".substrate/profiles/docs/fixtures/clean.md",
+        "checks": [
+          "links"
+        ],
+        "reason": "Vendored docs-profile fixture linking to a kit README that the vendored copy omits"
+      }
+    ]
+  }
+}

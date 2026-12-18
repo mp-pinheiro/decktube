@@ -102,3 +102,6 @@ deploy-art:
 
 logs:
 	ssh $(DECK_HOST) 'cat ~/.config/decktube/decktube.log'
+
+gate:
+	substrate-engine gate

@@ -1,0 +1,110 @@
+{
+  ".yml": {
+    "mode": "line",
+    "markers": [
+      "#"
+    ],
+    "profile": "base"
+  },
+  ".yaml": {
+    "mode": "line",
+    "markers": [
+      "#"
+    ],
+    "profile": "base"
+  },
+  ".json": {
+    "mode": "exempt",
+    "profile": "base"
+  },
+  "__shebang__": [],
+  ".ts": {
+    "mode": "ast",
+    "ast_lang": "typescript",
+    "markers": [
+      "//"
+    ],
+    "block": [
+      [
+        "/*",
+        "*/"
+      ]
+    ],
+    "profile": "typescript"
+  },
+  ".tsx": {
+    "mode": "ast",
+    "ast_lang": "tsx",
+    "markers": [
+      "//"
+    ],
+    "block": [
+      [
+        "/*",
+        "*/"
+      ]
+    ],
+    "profile": "typescript"
+  },
+  ".js": {
+    "mode": "ast",
+    "ast_lang": "javascript",
+    "markers": [
+      "//"
+    ],
+    "block": [
+      [
+        "/*",
+        "*/"
+      ]
+    ],
+    "profile": "typescript"
+  },
+  ".jsx": {
+    "mode": "ast",
+    "ast_lang": "javascript",
+    "markers": [
+      "//"
+    ],
+    "block": [
+      [
+        "/*",
+        "*/"
+      ]
+    ],
+    "profile": "typescript"
+  },
+  ".mjs": {
+    "mode": "ast",
+    "ast_lang": "javascript",
+    "markers": [
+      "//"
+    ],
+    "block": [
+      [
+        "/*",
+        "*/"
+      ]
+    ],
+    "profile": "typescript"
+  },
+  ".cjs": {
+    "mode": "ast",
+    "ast_lang": "javascript",
+    "markers": [
+      "//"
+    ],
+    "block": [
+      [
+        "/*",
+        "*/"
+      ]
+    ],
+    "profile": "typescript"
+  },
+  ".md": {
+    "mode": "owned",
+    "owner": "docs",
+    "profile": "docs"
+  }
+}
