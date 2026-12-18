@@ -31,7 +31,7 @@ jobs:
       - run: .substrate/install-gitleaks.sh
       - name: Install gate toolchain
         run: |
-          bun install -g @ast-grep/cli@0.45.0 jscpd@5.0.14 dependency-cruiser@18.1.0
+          bun install -g @ast-grep/cli@0.45.0 jscpd@5.0.14 dependency-cruiser@18.1.0 typescript@6.0.3
           archive="$RUNNER_TEMP/actionlint.tar.gz"
           case "$(uname -m)" in
             x86_64) arch=amd64; sha=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 ;;
